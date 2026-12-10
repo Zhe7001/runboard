@@ -4,7 +4,7 @@
 
 - **Тип:** brownfield — код написан до пайплайна, brief и контракты вычитаны из него.
 - **Стадия:** 10 release — подготовка к публикации в открытый репозиторий GitHub.
-- **Слайс:** работает — `python3 -B selftest.py` → `selftest: PASS` (10 проверок).
+- **Слайс:** работает — `python3 -B selftest.py` → `selftest: PASS` (11 проверок).
 - **Проверка на секреты:** в файлах и истории нет токенов, ключей, паролей и личных путей;
   история собрана в один коммит с GitHub noreply-подписью.
 
@@ -16,8 +16,8 @@
 | 4 contracts | готовы (`contracts.md`) |
 | 5 slice | selftest PASS |
 | 8 audit | не проводился |
-| 10 release | открыт: T-3, T-4 |
+| 10 release | открыт: T-4 |
 
 ## Следующее действие
 
-T-3 (проверка Host), затем push (T-4): `git push -u origin public:main`.
+Push (T-4): `git push -u origin public:main`.

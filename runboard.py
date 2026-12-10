@@ -472,7 +472,17 @@ class Handler(BaseHTTPRequestHandler):
         path = home() / project / run
         return path if path.is_dir() else None
 
+    def host_refused(self) -> bool:
+        # Чужой Host — признак DNS-rebinding: сайт в браузере перепривязал своё имя на 127.0.0.1 и читает логи.
+        if self.headers.get("Host") in (f"localhost:{self.port}", f"127.0.0.1:{self.port}"):
+            return False
+        log.warning("runboard.host-refused host=%s path=%s", self.headers.get("Host"), urlparse(self.path).path)
+        self.send(403, {"error": "host"})
+        return True
+
     def do_GET(self):
+        if self.host_refused():
+            return
         url = urlparse(self.path)
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
         parts = [p for p in url.path.split("/") if p]
@@ -513,7 +523,9 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(404, {"error": "not_found"})
 
     def do_POST(self):
-        parts = [p for p in urlparse(self.path).path.split("/") if p]
+        if self.host_refused():
+            return
+        parts =[p for p in urlparse(self.path).path.split("/") if p]
         allowed = {f"http://localhost:{self.port}", f"http://127.0.0.1:{self.port}"}
         if self.headers.get("Origin") not in allowed:
             log.warning("runboard.stop-refused reason=origin origin=%s", self.headers.get("Origin"))

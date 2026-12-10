@@ -25,10 +25,12 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
-def http(port, path, method="GET", origin=None):
+def http(port, path, method="GET", origin=None, host=None):
     req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", method=method, data=b"" if method == "POST" else None)
     if origin:
         req.add_header("Origin", origin)
+    if host:
+        req.add_header("Host", host)
     try:
         with urllib.request.urlopen(req, timeout=5) as res:
             body = res.read()
@@ -219,6 +221,15 @@ def main():
         assert http(port, "/api/log?project=wrap&run=..&job=slow")[0] == 400
         assert http(port, "/log/wrap/../slow")[0] == 400
         print("POST без Origin и с чужим Origin — 403, «..» в пути — 400: PASS")
+
+        log_url = f"/api/log?project=wrap&run={live['id']}&job=slow"
+        assert http(port, log_url, host="evil.example")[0] == 403
+        assert http(port, log_url, host=f"evil.example:{port}")[0] == 403
+        assert http(port, "/", host="evil.example")[0] == 403
+        assert http(port, key, "POST", origin=origin, host="evil.example")[0] == 403
+        assert http(port, log_url, host=f"localhost:{port}")[0] == 200
+        assert http(port, log_url, host=f"127.0.0.1:{port}")[0] == 200
+        print("Чужой Host (DNS-rebinding) — 403 на GET и POST, localhost и 127.0.0.1 — 200: PASS")
 
         assert http(port, key, "POST", origin=origin)[0] == 202
         slow.wait(timeout=15)

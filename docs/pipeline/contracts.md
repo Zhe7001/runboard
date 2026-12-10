@@ -57,10 +57,12 @@ runboard tasks add [путь=.] [--project P] [--branch develop] [--tasks docs/p
 | `GET /api/tasks?project=` | `{project, source: {branch, path, worktree, mtime}, tasks: [Task]}` |
 | `POST /api/runs/<проект>/<прогон>/stop` | `202 {ok}`; SIGTERM процессу `pid` |
 
-Ошибки — `{"error": код}`: `400 bad_name | bad_offset`, `403 origin` (POST с `Origin`
+Любой запрос с `Host` не `localhost:<port>` / `127.0.0.1:<port>` — `403 host` (защита от DNS-rebinding).
+
+Ошибки — `{"error": код}`: `400 bad_name | bad_offset`, `403 host`, `403 origin` (POST с `Origin`
 не `http://localhost:<port>` / `http://127.0.0.1:<port>`), `404 not_found | unknown_project | no_tasks`,
 `409 finished`. Все ответы — `Cache-Control: no-store`. Якоря: `runboard.serve`, `runboard.stop`,
-`runboard.stop-refused`.
+`runboard.stop-refused`, `runboard.host-refused`.
 
 ## § 5. Реестр проектов
 
