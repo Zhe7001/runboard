@@ -16,8 +16,8 @@
 | 4 contracts | готовы (`contracts.md`) |
 | 5 slice | selftest PASS |
 | 8 audit | не проводился |
-| 10 release | открыт: T-2 … T-4 |
+| 10 release | открыт: T-3, T-4 |
 
 ## Следующее действие
 
-T-2 — выбор лицензии владельцем, затем T-3 и push (T-4).
+T-3 (проверка Host), затем push (T-4): `git push -u origin public:main`.
